@@ -62,33 +62,33 @@ Road_Detection/
 
 ```mermaid
 flowchart TD
-  A[Input Image] --> B[Resize / Standardize]
-  B --> C[Preprocess: Gray + Gaussian Blur]
-  C --> D1[Canny Edge Detection]
-  C --> D2[Color Mask (HLS: L & S Threshold)]
-  D1 --> E[ROI Masking (梯形)]
+  A["Input Image"] --> B["Resize / Standardize"]
+  B --> C["Preprocess: Gray + Gaussian Blur"]
+  C --> D1["Canny Edge Detection"]
+  C --> D2["Color Mask (HLS: L & S Threshold)"]
+  D1 --> E["ROI Masking (梯形)"]
   D2 --> E
-  E --> F[Hough Line Detection (輔助遮罩)]
-  F --> G[Combine Color Mask & Hough Mask]
-  G --> H[Morphology: Close (kernel 35x35)]
-  H --> I[Contour Extraction (select largest contour)]
-  I --> J[Post-process: Fill -> Strong Gaussian Blur (51x51) -> Threshold(127)]
-  J --> K[Final Binary Road Mask (Smoothed)]
-  K --> L[Overlay on Original Image (Visualization)]
-  L --> M[Save All Intermediate Results to output/]
+  E --> F["Hough Line Detection (輔助遮罩)"]
+  F --> G["Combine Color Mask & Hough Mask"]
+  G --> H["Morphology: Close (kernel 35x35)"]
+  H --> I["Contour Extraction (select largest contour)"]
+  I --> J["Post-process: Fill -> Strong Gaussian Blur (51x51) -> Threshold(127)"]
+  J --> K["Final Binary Road Mask (Smoothed)"]
+  K --> L["Overlay on Original Image (Visualization)"]
+  L --> M["Save All Intermediate Results to output/"]
 ```
 
 ## 實驗結果對比（表格模板）
 
-|                       步驟名稱 | 處理原理說明                                                            | 影像成果（請放入 output/ 中對應檔案路徑）  |
-| -----------------------------: | ----------------------------------------------------------------------- | ------------------------------------------ |
-|              原始圖 (Original) | 原始 BGR 圖像，作為基準。                                               | ![](output/原始檔名.png)                   |
-|         灰階去噪 (Gray + Blur) | `preprocess()`：灰階化 + GaussianBlur(5x5)。                            | ![](output/01_gray_<<basename>>.png)       |
-|      色彩遮罩 (HLS Color Mask) | `color_mask_gray()`：HLS 篩選（S<=50, L∈[40,255]）再 morphology 開/閉。 | ![](output/02_color_mask_<<basename>>.png) |
-|          ROI 篩選 (ROI Masked) | `region_of_interest()`：梯形遮罩保留前方車道區域。                      | ![](output/05_color_roi_<<basename>>.png)  |
-|                 Hough 輔助遮罩 | `hough_line_mask()`：HoughLinesP 偵測線段並膨脹為遮罩。                 | ![](output/06_hough_mask_<<basename>>.png) |
-| 最終遮罩（柔化後）(Final Mask) | `postprocess_and_extract_road()`：...                                   | ![](output/07_final_mask_<<basename>>.png) |
-|       最終覆蓋視覺化 (Overlay) | `overlay_mask_on_image()`：半透明覆蓋於原圖。                           | ![](output/08_overlay_<<basename>>.png)    |
+| 步驟名稱 | 處理原理說明 | 影像成果 |
+| :--- | :--- | :--- |
+| 原始圖 (Original) | 原始 BGR 圖像，作為基準。 | ![](data/solidWhiteCurve.jpg) |
+| 灰階去噪 (Gray + Blur) | `preprocess()`：灰階化 + GaussianBlur(5x5)。 | ![](output/01_gray_solidWhiteCurve.png) |
+| 色彩遮罩 (HLS Color Mask) | `color_mask_gray()`：HLS 篩選（S<=50, L∈[40,255]）再 morphology 開/閉。 | ![](output/02_color_mask_solidWhiteCurve.png) |
+| ROI 篩選 (ROI Masked) | `region_of_interest()`：梯形遮罩保留前方車道區域。 | ![](output/05_color_roi_solidWhiteCurve.png) |
+| Hough 輔助遮罩 | `hough_line_mask()`：HoughLinesP 偵測線段並膨脹為遮罩。 | ![](output/06_hough_mask_solidWhiteCurve.png) |
+| 最終遮罩（柔化後）<br>(Final Mask) | `postprocess_and_extract_road()`：close(35x35) -> select largest -> fill -> GaussianBlur(51x51) -> threshold(127)。 | ![](output/07_final_mask_solidWhiteCurve.png) |
+| 最終覆蓋視覺化<br>(Overlay) | `overlay_mask_on_image()`：半透明覆蓋於原圖。 | ![](output/08_overlay_solidWhiteCurve.png) |
 
 ## 使用說明（快速上手）
 
